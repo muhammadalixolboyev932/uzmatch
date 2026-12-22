@@ -1,65 +1,64 @@
-# Hissa qo‘shish bo‘yicha qo‘llanma (Contributing Guide)
+# UzMatch loyihasiga ilk hissangizni qo‘shish
 
-Uzmatch loyihasiga o‘z hissangizni qo‘shayotganingizdan xursandmiz! Savollar va pull request'larni o‘zbek yoki ingliz tilida yuborishingiz mumkin.
+Savollar va pull requestlarni (PR) o‘zbek yoki ingliz tilida yuborishingiz mumkin.
 
-## 1. Ishni boshlashdan oldin
+## 1. Vazifa tanlang
 
-1. Mavjud muammolar (issues) va pull request'larni ko‘rib chiqing.
-2. Agar yangi xatolikni tuzatish yoki funksiya qo‘shishni istasangiz, avval tegishli **Issue** oching yoki mavjudiga izoh qoldirib, boshqalar bilan muvofiqlashing.
+[Ochiq vazifalar](https://github.com/ravshanbek-ds/uzmatch/issues) ro‘yxatidan birini tanlang. Izohlarni o‘qing. Hali hech kim ish boshlamagan bo‘lsa, nima qilmoqchi ekaningizni yozing. Bitta PRda bitta vazifani bajaring.
 
-## 2. Fork qilish va tarmoq (Branch) ochish
+## 2. Fork va yangi tarmoq yarating
 
-1. Repozitoriyani o‘z hisobingizga **Fork** qiling.
-2. Asosiy kod paketi va Python testlari uchun **`main`** tarmog‘idan foydalanib yangi mavzu tarmog‘ini (topic branch) oching:
-   ```sh
-   git checkout -b feature/qidiruv-yaxshilanishi
-   ```
-   *(Eslatma: Brauzer demo sahifasi uchun alohida **`gh-pages`** tarmog‘i ishlatiladi).* 
+GitHub’da [UzMatch](https://github.com/ravshanbek-ds/uzmatch) sahifasidan **Fork** tugmasini bosing. O‘z nusxangizda **Code → HTTPS** orqali manzilni ko‘chiring. Terminalda quyidagi buyruqlarni bajaring. Birinchi qatordagi manzilni o‘z forkingiz manziliga almashtiring.
 
-## 3. O‘zgarishlarni kiritish va Testlardan o‘tkazish
-
-Kodni o‘zgartirgandan so‘ng, lokal muhitda barcha testlar muvaffaqiyatli o‘tishini tekshiring.
-
-Repozitoriy ildiz papkasidan turib quyidagi buyruqni ishga tushiring:
-
-- macOS / Linux / Windows (Git Bash): 
-  ```sh
-  python -m unittest discover -s tests -v
-  ```
-- Windows (Command Prompt / PowerShell da `python` o‘rniga `py` ishlatilishi mumkin):
-  ```sh
-  py -m unittest discover -s tests -v
-  ```
-
-**Muvaffaqiyatli natija ko‘rinishi:**
-Barcha testlar qatori `ok` bilan tugashi va xatoliklar soni `0` bo‘lishi kerak:
-```text
-test_all_spellings_share_a_key (tests.test_new_alphabet.NewAlphabetTests) ... ok
-...
------------------------------------------------------
-Ran 24 tests in 0.035s
-
-OK
+```sh
+git clone https://github.com/USERNAME/uzmatch.git
+cd uzmatch
+git switch -c docs/uzbek-guide main
 ```
 
-## 4. Amaliy misol (Issue va PR hisoboti)
+Bu misol Python paketi, testlar va qo‘llanmalar uchun `main` tarmog‘idan boshlanadi. Brauzer demosini o‘zgartirsangiz, fork yaratishda **Copy the main branch only** belgisini olib tashlang va oxirgi buyruq o‘rniga `git switch -c demo/my-change origin/gh-pages` ishlating.
 
-Aytaylik, quyidagi matn va so‘rov (query) bo‘yicha qidiruv xatosini tuzatyapsiz:
+## 3. O‘zgarishlarni tekshiring
 
-- **Muammo (Issue tavsifi):** "Qo‘qon shahridagi matnlarni topishda apostrof belgisi turlicha kelganda qidiruv mos tushmayapti."
-- **Matn (Text):** `"Yoʻnalishlar: Qo‘qon, Қўқон, Qarshi"`
-- **So‘rov (Query):** `"qoqon"`
-- **Kutilayotgan asl diapazon (Expected original span):** `Qo‘qon` (indekslar: `14` dan `20` gacha)
+Python 3.10 yoki yangiroq versiyasi kerak. `main` asosidagi o‘zgarishlarni tekshirish uchun `uzmatch` papkasida quyidagi buyruqni bajaring.
 
-## 5. Pull Request yuborish
+```sh
+python -m unittest discover -s tests -v
+```
 
-1. O‘zgarishlarni commit qiling:
-   ```sh
-   git add .
-   git commit -m "Fix loose search handling for Uzbek apostrophes in Qo'qon"
-   ```
-2. Fork qilingan repozitoriyaga push qiling:
-   ```sh
-   git push origin feature/qidiruv-yaxshilanishi
-   ```
-3. GitHub'da **Pull Request** oching va tavsifda tegishli issue raqamini bog‘lang (masalan: `Closes #16`). Paket o‘zgarishlari uchun bazaviy tarmoq sifatida `main` tanlanganiga e'tibor bering.
+Windows’da `python` buyrug‘i topilmasa, `py -m unittest discover -s tests -v` ni sinab ko‘ring. Testlar soni o‘zgarishi mumkin. Oxirida `OK` chiqsa, testlar o‘tgan. `FAILED` chiqsa, xato ko‘rsatilgan testni tekshiring va buyruqni qayta bajaring. Demo uchun vazifada yozilgan brauzer tekshiruvlarini bajaring.
+
+## 4. Qidiruv muammosini misol bilan tushuntiring
+
+Masalan, apostrofsiz `qoqon` so‘rovi bilan lotin va kirill yozuvidagi shahar nomini topmoqchisiz. Oddiy qidiruv bu matnda moslik topmaydi. Apostrofni hisobga olmaslik uchun `loose=True` parametrini qo‘shing.
+
+```python
+from uzmatch import finditer
+
+matn = "Yoʻnalishlar: Qo‘qon, Қўқон, Qarshi"
+for moslik in finditer(matn, "qoqon", loose=True):
+    print(moslik.start, moslik.end, matn[moslik.start : moslik.end])
+```
+
+Kutilgan natija
+
+```text
+14 20 Qo‘qon
+22 27 Қўқон
+```
+
+Birinchi son moslik boshlangan indeksni, ikkinchisi esa moslikdan keyingi indeksni bildiradi. Indekslar noldan boshlanadi. Muammo haqida yozganda kutilgan va amaldagi natijalarni, Python va UzMatch versiyalarini ham ko‘rsating. Shaxsiy ma’lumotlar o‘rniga o‘ylab topilgan matndan foydalaning.
+
+## 5. Pull request yuboring
+
+Masalan, o‘zbekcha qo‘llanmani yangilagan bo‘lsangiz, faqat shu faylni commit qiling.
+
+```sh
+git add CONTRIBUTING.uz.md
+git commit -m "Clarify the Uzbek search example"
+git push -u origin docs/uzbek-guide
+```
+
+Demo ustida ishlagan bo‘lsangiz, o‘zgargan demo fayllarini commit qiling va tarmoqni git push -u origin demo/my-change bilan yuboring.
+
+GitHub’da **Compare & pull request** tugmasini bosing. `ravshanbek-ds/uzmatch` loyihasidagi asosiy tarmoqni tekshiring. Paket va qo‘llanma uchun `main`, demo uchun `gh-pages` tanlang. Nima o‘zgarganini va qanday tekshirganingizni yozing. Vazifani to‘liq bajargan bo‘lsangiz, tavsifga `Closes #16` kabi havola qo‘shing. `16` o‘rniga o‘z vazifangiz raqamini yozing. So‘ng **Create pull request** tugmasini bosing.
