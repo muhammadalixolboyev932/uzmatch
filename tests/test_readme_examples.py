@@ -27,7 +27,19 @@ def uzbek_example():
         print(natija.text)
 
 
-QUICKSTARTS = {"README.md": english_example, "README.uz.md": uzbek_example}
+def contributing_example():
+    from uzmatch import finditer
+
+    matn = "Yoʻnalishlar: Qo‘qon, Қўқон, Qarshi"
+    for moslik in finditer(matn, "qoqon", loose=True):
+        print(moslik.start, moslik.end, matn[moslik.start : moslik.end])
+
+
+QUICKSTARTS = {
+    "README.md": english_example,
+    "README.uz.md": uzbek_example,
+    "CONTRIBUTING.uz.md": contributing_example,
+}
 PYTHON_BLOCK = re.compile(r"^```python\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 OUTPUT_BLOCK = re.compile(r"^```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
@@ -35,6 +47,12 @@ OUTPUT_BLOCK = re.compile(r"^```text\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 def normalize(text):
     """Normalize platform line endings and one final newline only."""
     return text.replace("\r\n", "\n").replace("\r", "\n").removesuffix("\n")
+
+
+class ContributingGuideTests(unittest.TestCase):
+    def test_contributing_uz_linked(self):
+        readme = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        self.assertIn("](CONTRIBUTING.uz.md)", readme)
 
 
 class ReadmeQuickstartTests(unittest.TestCase):
